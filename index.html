@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IGCSE 复习系统</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 登录/注册页 -->
+<div id="view-auth" class="view active">
+  <div class="auth-container">
+    <div class="auth-logo">
+      <h1>IGCSE 复习系统</h1>
+      <p class="subtitle">登录后与同学共享排行榜</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="Auth.switchTab('login')">登录</button>
+      <button class="auth-tab" onclick="Auth.switchTab('register')">注册</button>
+    </div>
+    <div id="auth-login" class="auth-form">
+      <input type="text" id="login-username" placeholder="用户名" maxlength="20">
+      <input type="password" id="login-password" placeholder="密码">
+      <button class="btn btn-primary btn-full" onclick="Auth.login()">登录</button>
+    </div>
+    <div id="auth-register" class="auth-form" style="display:none">
+      <input type="text" id="reg-username" placeholder="用户名（2-20字符）" maxlength="20">
+      <input type="password" id="reg-password" placeholder="密码（至少6位）">
+      <input type="password" id="reg-password2" placeholder="确认密码">
+      <button class="btn btn-primary btn-full" onclick="Auth.register()">注册</button>
+    </div>
+    <div id="auth-error" class="auth-error"></div>
+    <div id="auth-loading" class="auth-loading" style="display:none">处理中...</div>
+  </div>
+</div>
+
+<!-- 首页：选科目 -->
+<div id="view-home" class="view">
+  <div class="header">
+    <h1>IGCSE 复习系统</h1>
+    <p class="subtitle">选择科目开始复习</p>
+  </div>
+  <div class="subject-grid" id="subject-grid"></div>
+  <div class="home-footer">
+    <button class="btn btn-weak" onclick="App.goWeakOverview()">📊 查看所有薄弱点</button>
+    <button class="btn btn-leaderboard" onclick="App.goLeaderboard()">🏆 排行榜</button>
+    <button class="btn btn-secondary" onclick="Auth.logout()">退出登录</button>
+  </div>
+</div>
+
+<!-- 科目页：选章节 -->
+<div id="view-subject" class="view">
+  <div class="header">
+    <button class="btn-back" onclick="App.goHome()">← 返回</button>
+    <h2 id="subject-title"></h2>
+  </div>
+  <div class="section-label">选择章节练习</div>
+  <div class="topic-list" id="topic-list"></div>
+  <div class="weak-section" id="weak-section" style="display:none">
+    <div class="section-label">⚠️ 薄弱知识点</div>
+    <div class="weak-list" id="weak-list"></div>
+    <button class="btn btn-weak" onclick="App.startWeakPractice()">开始薄弱点强化练习</button>
+  </div>
+</div>
+
+<!-- 答题页 -->
+<div id="view-quiz" class="view">
+  <div class="quiz-header">
+    <button class="btn-back" onclick="App.confirmQuit()">← 退出</button>
+    <div class="quiz-info">
+      <span id="quiz-title"></span>
+      <span id="quiz-progress"></span>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+  <div class="question-card" id="question-card">
+    <div class="question-meta">
+      <span id="q-difficulty"></span>
+      <span id="q-marks"></span>
+    </div>
+    <div class="question-text" id="question-text"></div>
+    <div id="options-area"></div>
+    <div id="short-answer-area" style="display:none">
+      <div class="ref-answer" id="ref-answer"></div>
+      <div class="self-eval">
+        <p>对照参考答案，你的回答：</p>
+        <button class="btn btn-correct" onclick="App.selfEval(true)">✓ 答对了</button>
+        <button class="btn btn-wrong" onclick="App.selfEval(false)">✗ 答错了</button>
+      </div>
+    </div>
+    <div class="explanation" id="explanation" style="display:none"></div>
+    <button class="btn btn-next" id="btn-next" onclick="App.nextQuestion()" style="display:none">下一题 →</button>
+  </div>
+</div>
+
+<!-- 结果页 -->
+<div id="view-result" class="view">
+  <div class="header">
+    <h2>练习结果</h2>
+  </div>
+  <div class="result-card">
+    <div class="score-display">
+      <div class="score-circle" id="score-circle">
+        <span id="score-percent"></span>
+      </div>
+      <div class="score-detail" id="score-detail"></div>
+    </div>
+    <div class="result-breakdown" id="result-breakdown"></div>
+  </div>
+  <div class="result-actions">
+    <button class="btn btn-primary" onclick="App.retryTopic()">再练一次</button>
+    <button class="btn btn-weak" onclick="App.startWeakPractice()">薄弱点强化</button>
+    <button class="btn btn-secondary" onclick="App.goSubject()">返回科目</button>
+    <button class="btn btn-secondary" onclick="App.goHome()">返回首页</button>
+  </div>
+</div>
+
+<!-- 薄弱点总览页 -->
+<div id="view-weak-overview" class="view">
+  <div class="header">
+    <button class="btn-back" onclick="App.goHome()">← 返回</button>
+    <h2>所有薄弱知识点</h2>
+  </div>
+  <div id="weak-overview-content"></div>
+</div>
+
+<!-- 排行榜页 -->
+<div id="view-leaderboard" class="view">
+  <div class="header">
+    <button class="btn-back" onclick="App.goHome()">← 返回</button>
+    <h2>🏆 排行榜</h2>
+  </div>
+  <div class="leaderboard-tabs">
+    <button class="lb-tab active" onclick="App.switchLeaderboard('total')">总分榜</button>
+    <button class="lb-tab" onclick="App.switchLeaderboard('chemistry')">化学</button>
+    <button class="lb-tab" onclick="App.switchLeaderboard('math')">数学</button>
+    <button class="lb-tab" onclick="App.switchLeaderboard('physics')">物理</button>
+  </div>
+  <div id="leaderboard-content"></div>
+</div>
+
+<!-- Firebase SDK (module) -->
+<script type="module" src="firebase-app.js"></script>
+<!-- App logic -->
+<script src="app.js"></script>
+</body>
+</html>
